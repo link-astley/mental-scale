@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# WorkBuddy
+.workbuddy/
+.codebuddy/
+
+# Node (if ever used locally)
+node_modules/
+
+# Thumbnails
+._*
+Thumbs.db

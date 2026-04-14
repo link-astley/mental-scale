@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN" x-data="app()" :class="{ 'dark': darkMode }">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心灵测径 — 专业心理测评平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50:'#eef7ff',100:'#d9edff',200:'#bce0ff',300:'#8eccff',400:'#5ab0ff',500:'#3490fc',600:'#1a72f1',700:'#155cde',800:'#184bb4',900:'#1a408d',950:'#152956' },
+                        calm: { 50:'#f0fdf6',100:'#dbfce8',200:'#b9f7d3',300:'#82efb0',400:'#45de83',500:'#1dc960',600:'#0ea14b',700:'#0d7e3e',800:'#106435',900:'#10522d',950:'#032e17' },
+                        lavender: { 50:'#faf5ff',100:'#f3e8ff',200:'#e9d5ff',300:'#d8b4fe',400:'#c084fc',500:'#a855f7',600:'#9333ea',700:'#7e22ce',800:'#6b21a8',900:'#581c87',950:'#3b0764' },
+                    },
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css?v=20260414e">
+</head>
+<body class="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 left-0 right-0 z-50 nav-glass border-b border-white/10 dark:border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo -->
+                <a href="#" @click.prevent="navigateTo('home')" class="flex items-center gap-2.5 group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-lavender-500 flex items-center justify-center shadow-lg shadow-primary-500/25 group-hover:shadow-primary-500/40 transition-shadow">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                    </div>
+                    <span class="text-lg font-bold bg-gradient-to-r from-primary-600 to-lavender-600 dark:from-primary-400 dark:to-lavender-400 bg-clip-text text-transparent">心灵测径</span>
+                </a>
+
+                <!-- 导航链接 -->
+                <div class="hidden md:flex items-center gap-1">
+                    <button @click="navigateTo('home')" class="nav-link" :class="{ 'nav-link-active': currentPage === 'home' }">首页</button>
+                    <button @click="navigateTo('scales')" class="nav-link" :class="{ 'nav-link-active': currentPage === 'scales' }">量表</button>
+                    <button @click="navigateTo('history')" class="nav-link" :class="{ 'nav-link-active': currentPage === 'history' }">历史记录</button>
+                </div>
+
+                <!-- 右侧工具 -->
+                <div class="flex items-center gap-3">
+                    <!-- 主题切换 -->
+                    <button @click="toggleDark()" class="w-9 h-9 rounded-xl flex items-center justify-center hover:bg-gray-200/60 dark:hover:bg-white/10 transition-all">
+                        <svg x-show="!darkMode" class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                        <svg x-show="darkMode" class="w-5 h-5 text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    </button>
+                    <!-- 移动端菜单 -->
+                    <button @click="mobileMenu = !mobileMenu" class="md:hidden w-9 h-9 rounded-xl flex items-center justify-center hover:bg-gray-200/60 dark:hover:bg-white/10">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 移动端菜单 -->
+        <div x-show="mobileMenu" x-transition class="md:hidden border-t border-white/10 dark:border-white/5 nav-glass">
+            <div class="px-4 py-3 space-y-1">
+                <button @click="navigateTo('home'); mobileMenu=false" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-gray-200/60 dark:hover:bg-white/10">首页</button>
+                <button @click="navigateTo('scales'); mobileMenu=false" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-gray-200/60 dark:hover:bg-white/10">量表</button>
+                <button @click="navigateTo('history'); mobileMenu=false" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-gray-200/60 dark:hover:bg-white/10">历史记录</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="pt-16">
+        <!-- ========== 首页 ========== -->
+        <div x-show="currentPage === 'home'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+
+            <!-- Hero区域 -->
+            <section class="relative overflow-hidden">
+                <div class="hero-bg absolute inset-0"></div>
+                <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-32">
+                    <div class="text-center max-w-3xl mx-auto">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary-100/80 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300 text-sm font-medium mb-6 backdrop-blur-sm">
+                            <span class="w-2 h-2 rounded-full bg-calm-500 animate-pulse"></span>
+                            专业心理测评 · 科学量化分析
+                        </div>
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight">
+                            <span class="bg-gradient-to-r from-primary-600 via-lavender-500 to-calm-500 dark:from-primary-400 dark:via-lavender-400 dark:to-calm-400 bg-clip-text text-transparent">了解自己</span>
+                            <br>
+                            <span class="text-gray-900 dark:text-white">是改变的开始</span>
+                        </h1>
+                        <p class="mt-6 text-lg sm:text-xl text-gray-600 dark:text-gray-400 leading-relaxed max-w-2xl mx-auto">
+                            基于国际标准化心理量表，提供专业的抑郁、焦虑、人格特征评估。所有计分遵循中国常模标准，结果科学可靠。
+                        </p>
+                        <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+                            <button @click="navigateTo('scales')" class="btn-primary px-8 py-3.5 text-base">
+                                开始测评
+                                <svg class="w-5 h-5 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                            </button>
+                            <button @click="document.getElementById('about-section').scrollIntoView({behavior:'smooth'})" class="btn-ghost px-8 py-3.5 text-base">了解更多</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- 装饰元素 -->
+                <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-gradient-to-br from-primary-400/20 to-lavender-400/20 dark:from-primary-600/10 dark:to-lavender-600/10 blur-3xl"></div>
+                <div class="absolute -bottom-32 -left-32 w-80 h-80 rounded-full bg-gradient-to-br from-calm-400/20 to-primary-400/20 dark:from-calm-600/10 dark:to-primary-600/10 blur-3xl"></div>
+            </section>
+
+            <!-- 量表卡片 -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+                <div class="text-center mb-14">
+                    <h2 class="text-3xl font-bold text-gray-900 dark:text-white">可用量表</h2>
+                    <p class="mt-3 text-gray-500 dark:text-gray-400">选择适合你的心理测评工具</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <template x-for="scale in scalesList" :key="scale.id">
+                        <div class="card-premium group cursor-pointer" @click="selectScale(scale.id)">
+                            <div class="p-6">
+                                <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-4 transition-transform group-hover:scale-110 duration-300" :class="scale.iconBg">
+                                    <span class="text-2xl" x-text="scale.icon"></span>
+                                </div>
+                                <h3 class="text-lg font-bold text-gray-900 dark:text-white" x-text="scale.name"></h3>
+                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1" x-text="scale.fullName"></p>
+                                <p class="text-sm text-gray-600 dark:text-gray-300 mt-3 leading-relaxed" x-text="scale.description"></p>
+                                <div class="mt-4 flex items-center gap-4 text-xs text-gray-400 dark:text-gray-500">
+                                    <span class="flex items-center gap-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                        <span x-text="scale.questionCount + ' 题'"></span>
+                                    </span>
+                                    <span class="flex items-center gap-1">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <span x-text="'约' + scale.estimatedMinutes + '分钟'"></span>
+                                    </span>
+                                </div>
+                                <div class="mt-5 flex items-center text-primary-600 dark:text-primary-400 text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                    开始测评
+                                    <svg class="w-4 h-4 ml-1 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </section>
+
+            <!-- 关于 -->
+            <section id="about-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+                <div class="glass-card rounded-3xl p-8 sm:p-12">
+                    <div class="grid md:grid-cols-3 gap-8">
+                        <div class="text-center">
+                            <div class="w-14 h-14 mx-auto rounded-2xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center mb-4">
+                                <svg class="w-7 h-7 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                            </div>
+                            <h3 class="font-bold text-gray-900 dark:text-white">科学标准</h3>
+                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">所有量表均基于国际标准制定，使用中国常模进行分数换算</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-14 h-14 mx-auto rounded-2xl bg-calm-100 dark:bg-calm-900/30 flex items-center justify-center mb-4">
+                                <svg class="w-7 h-7 text-calm-600 dark:text-calm-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                            </div>
+                            <h3 class="font-bold text-gray-900 dark:text-white">隐私保护</h3>
+                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">测评数据仅存储在你的浏览器本地，不上传任何服务器</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-14 h-14 mx-auto rounded-2xl bg-lavender-100 dark:bg-lavender-900/30 flex items-center justify-center mb-4">
+                                <svg class="w-7 h-7 text-lavender-600 dark:text-lavender-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            </div>
+                            <h3 class="font-bold text-gray-900 dark:text-white">即时报告</h3>
+                            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">作答完毕即刻生成可视化报告，含图表与专业解读</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 免责声明 -->
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+                <div class="rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/80 dark:bg-amber-900/10 p-6">
+                    <div class="flex gap-3">
+                        <svg class="w-6 h-6 text-amber-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+                        <div>
+                            <h4 class="font-semibold text-amber-800 dark:text-amber-300">重要声明</h4>
+                            <p class="mt-1 text-sm text-amber-700 dark:text-amber-400 leading-relaxed">
+                                本网站提供的心理测评为自助筛查工具，结果仅供参考，<strong>不构成任何形式的医学诊断</strong>。如有心理困扰，请寻求专业心理咨询师或精神科医生的帮助。全国24小时心理援助热线：<strong>400-161-9995</strong>。紧急情况请拨打 120 或 110。
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========== 量表列表页 ========== -->
+        <div x-show="currentPage === 'scales'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-8">全部量表</h2>
+                <div class="space-y-4">
+                    <template x-for="scale in scalesList" :key="scale.id">
+                        <div class="card-premium group cursor-pointer" @click="selectScale(scale.id)">
+                            <div class="p-6 flex items-center gap-6">
+                                <div class="w-14 h-14 rounded-2xl flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110 duration-300" :class="scale.iconBg">
+                                    <span class="text-3xl" x-text="scale.icon"></span>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center gap-3">
+                                        <h3 class="text-lg font-bold text-gray-900 dark:text-white" x-text="scale.name"></h3>
+                                        <span class="text-xs px-2 py-0.5 rounded-full bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400" x-text="scale.questionCount + '题'"></span>
+                                    </div>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5" x-text="scale.fullName"></p>
+                                    <p class="text-sm text-gray-600 dark:text-gray-300 mt-2" x-text="scale.description"></p>
+                                </div>
+                                <div class="flex-shrink-0">
+                                    <div class="btn-primary px-5 py-2 text-sm">开始</div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 量表详情/开始测评前页 ========== -->
+        <div x-show="currentPage === 'scale-intro'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12" x-data="{ agreed: false }">
+                <button @click="navigateTo('scales')" class="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 mb-6 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                    返回量表列表
+                </button>
+
+                <template x-if="currentScale">
+                    <div>
+                        <div class="glass-card rounded-3xl p-8 sm:p-10">
+                            <div class="flex items-center gap-4 mb-6">
+                                <div class="w-16 h-16 rounded-2xl flex items-center justify-center" :class="currentScale.iconBg">
+                                    <span class="text-4xl" x-text="currentScale.icon"></span>
+                                </div>
+                                <div>
+                                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white" x-text="currentScale.name"></h2>
+                                    <p class="text-gray-500 dark:text-gray-400" x-text="currentScale.fullName"></p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-4 text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                                <p x-text="currentScale.longDescription"></p>
+                                <div class="flex flex-wrap gap-4 py-2">
+                                    <div class="flex items-center gap-2 text-gray-500">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                        <span x-text="'共 ' + currentScale.questionCount + ' 题'"></span>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-gray-500">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <span x-text="'约 ' + currentScale.estimatedMinutes + ' 分钟'"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 注意事项 -->
+                            <div class="mt-6 rounded-xl bg-primary-50 dark:bg-primary-900/20 p-5">
+                                <h4 class="font-semibold text-primary-800 dark:text-primary-300 mb-2">注意事项</h4>
+                                <ul class="space-y-1.5 text-sm text-primary-700 dark:text-primary-400">
+                                    <li class="flex gap-2"><span>•</span> 请在安静、不受打扰的环境中作答</li>
+                                    <li class="flex gap-2"><span>•</span> 根据最近一周的实际感受作答，而非理想状态</li>
+                                    <li class="flex gap-2"><span>•</span> 没有对错之分，请如实回答每一题</li>
+                                    <li class="flex gap-2"><span>•</span> 答题进度会自动保存，中断后可继续</li>
+                                </ul>
+                            </div>
+
+                            <!-- MMPI性别选择（完整版和Mini-Mult都需要） -->
+                            <div x-show="currentScale && needsGender" class="mt-6">
+                                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">请选择你的性别（MMPI 的 T 分转换需要区分性别常模）</label>
+                                <div class="flex gap-3">
+                                    <button @click="userGender = 'male'" class="px-6 py-2.5 rounded-xl border-2 transition-all text-sm font-medium" :class="userGender === 'male' ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300' : 'border-gray-200 dark:border-gray-700 text-gray-500 hover:border-gray-300'">♂ 男性</button>
+                                    <button @click="userGender = 'female'" class="px-6 py-2.5 rounded-xl border-2 transition-all text-sm font-medium" :class="userGender === 'female' ? 'border-lavender-500 bg-lavender-50 dark:bg-lavender-900/30 text-lavender-700 dark:text-lavender-300' : 'border-gray-200 dark:border-gray-700 text-gray-500 hover:border-gray-300'">♀ 女性</button>
+                                </div>
+                            </div>
+
+                            <!-- 免责同意 -->
+                            <div class="mt-6 flex items-start gap-3">
+                                <input type="checkbox" x-model="agreed" class="mt-1 w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500">
+                                <label class="text-sm text-gray-500 dark:text-gray-400">
+                                    我已了解本测评仅为心理健康自助筛查工具，结果不构成医学诊断。如有需要我会寻求专业帮助。
+                                </label>
+                            </div>
+
+                            <button
+                                @click="startAssessment()"
+                                :disabled="!agreed || (needsGender && !userGender)"
+                                class="mt-8 w-full btn-primary py-3.5 text-base disabled:opacity-40 disabled:cursor-not-allowed"
+                            >
+                                开始测评
+                            </button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- ========== 答题页面 ========== -->
+        <div x-show="currentPage === 'assessment'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <template x-if="currentScale && questions.length">
+                    <div>
+                        <!-- 进度条 -->
+                        <div class="mb-8">
+                            <div class="flex items-center justify-between text-sm text-gray-500 dark:text-gray-400 mb-2">
+                                <span x-text="currentScale.name"></span>
+                                <span x-text="answeredCount + ' / ' + questions.length + ' 题'"></span>
+                            </div>
+                            <div class="h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-primary-500 to-lavender-500 rounded-full transition-all duration-500 ease-out" :style="'width:' + (answeredCount / questions.length * 100) + '%'"></div>
+                            </div>
+                        </div>
+
+                        <!-- MMPI分页模式（完整版 + Mini-Mult 共用） -->
+                        <template x-if="isMMPI">
+                            <div>
+                                <div class="space-y-4">
+                                    <template x-for="(q, qi) in currentPageQuestions" :key="q.id">
+                                        <div class="glass-card rounded-2xl p-5 transition-all" :class="answers[q.id] !== undefined ? (answers[q.id] === 'skip' ? 'ring-1 ring-amber-300/50 dark:ring-amber-600/50' : 'ring-1 ring-calm-400/50') : ''">
+                                            <div class="flex gap-3">
+                                                <span class="text-sm font-medium text-gray-400 dark:text-gray-500 w-10 flex-shrink-0 pt-0.5" x-text="q.id + '.'"></span>
+                                                <div class="flex-1">
+                                                    <p class="text-gray-800 dark:text-gray-200 leading-relaxed" x-text="q.text"></p>
+                                                    <div class="mt-3 flex gap-2 sm:gap-3">
+                                                        <button @click="setAnswer(q.id, true)" class="option-btn flex-1" :class="answers[q.id] === true ? 'option-btn-selected' : ''">是</button>
+                                                        <button @click="setAnswer(q.id, false)" class="option-btn flex-1" :class="answers[q.id] === false ? 'option-btn-selected' : ''">否</button>
+                                                        <button @click="setAnswer(q.id, 'skip')" class="option-btn flex-1" :class="answers[q.id] === 'skip' ? 'option-btn-skip-active' : 'option-btn-skip-idle'">不清楚</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <!-- 分页导航 -->
+                                <div class="mt-8 flex items-center justify-between">
+                                    <button @click="prevPage()" :disabled="currentPageIndex === 0" class="btn-ghost px-5 py-2.5 disabled:opacity-30 disabled:cursor-not-allowed">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                                        上一页
+                                    </button>
+                                    <span class="text-sm text-gray-500" x-text="'第 ' + (currentPageIndex + 1) + ' / ' + totalPages + ' 页'"></span>
+                                    <template x-if="currentPageIndex < totalPages - 1">
+                                        <button @click="nextPage()" class="btn-primary px-5 py-2.5">
+                                            下一页
+                                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                        </button>
+                                    </template>
+                                    <template x-if="currentPageIndex === totalPages - 1">
+                                        <button @click="submitAssessment()" :disabled="answeredCount < questions.length" class="btn-primary px-5 py-2.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                                            提交答卷
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- SDS/SAS/SCL-90/PHQ-9/GAD-7/OCI-R 单题模式 -->
+                        <template x-if="!isMMPI && !isYBOCS">
+                            <div>
+                                <template x-if="questions[currentQuestionIndex]">
+                                    <div class="glass-card rounded-3xl p-8 sm:p-10">
+                                        <div class="text-center mb-8">
+                                            <span class="inline-block text-sm text-gray-400 dark:text-gray-500 mb-3" x-text="'第 ' + (currentQuestionIndex + 1) + ' / ' + questions.length + ' 题'"></span>
+                                            <p class="text-xl font-medium text-gray-800 dark:text-gray-200 leading-relaxed" x-text="questions[currentQuestionIndex].text"></p>
+                                        </div>
+                                        <div class="space-y-3">
+                                            <template x-for="(opt, oi) in currentScale.options" :key="oi">
+                                                <button @click="setAnswer(questions[currentQuestionIndex].id, oi + 1); if(currentQuestionIndex < questions.length - 1) { setTimeout(() => currentQuestionIndex++, 250) }" class="option-btn-large w-full" :class="answers[questions[currentQuestionIndex].id] === (oi + 1) ? 'option-btn-large-selected' : ''">
+                                                    <span class="option-number" x-text="oi + 1"></span>
+                                                    <span x-text="opt"></span>
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </template>
+
+                                <!-- 单题导航 -->
+                                <div class="mt-8 flex items-center justify-between">
+                                    <button @click="currentQuestionIndex = Math.max(0, currentQuestionIndex - 1)" :disabled="currentQuestionIndex === 0" class="btn-ghost px-5 py-2.5 disabled:opacity-30 disabled:cursor-not-allowed">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                                        上一题
+                                    </button>
+                                    <template x-if="currentQuestionIndex < questions.length - 1">
+                                        <button @click="currentQuestionIndex++" class="btn-primary px-5 py-2.5">
+                                            下一题
+                                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                        </button>
+                                    </template>
+                                    <template x-if="currentQuestionIndex === questions.length - 1">
+                                        <button @click="submitAssessment()" :disabled="answeredCount < questions.length" class="btn-primary px-5 py-2.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                                            提交答卷
+                                            <span x-show="answeredCount < questions.length" class="text-xs ml-1 opacity-70" x-text="'(还剩' + (questions.length - answeredCount) + '题)'"></span>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Y-BOCS 单题模式（每题有独立选项） -->
+                        <template x-if="isYBOCS">
+                            <div>
+                                <template x-if="questions[currentQuestionIndex]">
+                                    <div class="glass-card rounded-3xl p-8 sm:p-10">
+                                        <div class="text-center mb-2">
+                                            <span class="inline-block text-xs px-3 py-1 rounded-full mb-3" :class="questions[currentQuestionIndex].category === '强迫思维' ? 'bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300' : 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300'" x-text="questions[currentQuestionIndex].category"></span>
+                                            <span class="inline-block text-sm text-gray-400 dark:text-gray-500 mb-3 ml-2" x-text="'第 ' + (currentQuestionIndex + 1) + ' / ' + questions.length + ' 题'"></span>
+                                        </div>
+                                        <div class="text-center mb-8">
+                                            <p class="text-xl font-medium text-gray-800 dark:text-gray-200 leading-relaxed" x-text="questions[currentQuestionIndex].text"></p>
+                                        </div>
+                                        <div class="space-y-3">
+                                            <template x-for="(opt, oi) in questions[currentQuestionIndex].options" :key="oi">
+                                                <button @click="setAnswer(questions[currentQuestionIndex].id, oi + 1); if(currentQuestionIndex < questions.length - 1) { setTimeout(() => currentQuestionIndex++, 250) }" class="option-btn-large w-full" :class="answers[questions[currentQuestionIndex].id] === (oi + 1) ? 'option-btn-large-selected' : ''">
+                                                    <span class="option-number" x-text="oi"></span>
+                                                    <span x-text="opt"></span>
+                                                </button>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </template>
+                                <div class="mt-8 flex items-center justify-between">
+                                    <button @click="currentQuestionIndex = Math.max(0, currentQuestionIndex - 1)" :disabled="currentQuestionIndex === 0" class="btn-ghost px-5 py-2.5 disabled:opacity-30 disabled:cursor-not-allowed">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                                        上一题
+                                    </button>
+                                    <template x-if="currentQuestionIndex < questions.length - 1">
+                                        <button @click="currentQuestionIndex++" class="btn-primary px-5 py-2.5">下一题 <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button>
+                                    </template>
+                                    <template x-if="currentQuestionIndex === questions.length - 1">
+                                        <button @click="submitAssessment()" :disabled="answeredCount < questions.length" class="btn-primary px-5 py-2.5 disabled:opacity-40 disabled:cursor-not-allowed">提交答卷</button>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- ========== 报告页面 ========== -->
+        <div x-show="currentPage === 'report'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <template x-if="reportData">
+                    <div id="reportCapture">
+                        <div class="text-center mb-10">
+                            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-calm-100 dark:bg-calm-900/30 text-calm-700 dark:text-calm-300 text-sm font-medium mb-4">
+                                ✓ 测评完成
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-900 dark:text-white" x-text="reportData.scaleName + ' 测评报告'"></h2>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 mt-2" x-text="reportData.completedAt"></p>
+                        </div>
+
+                        <!-- 通用仪表盘报告（SDS/SAS/PHQ-9/GAD-7/Y-BOCS/OCI-R） -->
+                        <template x-if="isGaugeReport">
+                            <div class="space-y-6">
+                                <!-- 总览卡片 -->
+                                <div class="glass-card rounded-3xl p-8 text-center">
+                                    <div class="text-5xl font-extrabold bg-gradient-to-r from-primary-500 to-lavender-500 bg-clip-text text-transparent" x-text="reportData.standardScore"></div>
+                                    <div class="text-sm text-gray-500 dark:text-gray-400 mt-1" x-text="reportData.rawScore !== reportData.standardScore ? '标准分（粗分：' + reportData.rawScore + '）' : '总分'"></div>
+                                    <div class="mt-4 inline-flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium" :class="reportData.severityColor" x-text="reportData.severityLabel"></div>
+                                </div>
+                                <!-- Y-BOCS 子量表 -->
+                                <template x-if="reportData.type === 'ybocs'">
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <div class="glass-card rounded-2xl p-5 text-center">
+                                            <div class="text-2xl font-bold text-violet-600 dark:text-violet-400" x-text="reportData.obsessionScore"></div>
+                                            <div class="text-xs text-gray-500 mt-1">强迫思维分（/20）</div>
+                                        </div>
+                                        <div class="glass-card rounded-2xl p-5 text-center">
+                                            <div class="text-2xl font-bold text-cyan-600 dark:text-cyan-400" x-text="reportData.compulsionScore"></div>
+                                            <div class="text-xs text-gray-500 mt-1">强迫行为分（/20）</div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <!-- 得分分布条状图 -->
+                                <div class="glass-card rounded-3xl p-8">
+                                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-6">得分分布</h3>
+                                    <div id="gaugeBar" class="gauge-bar-container"></div>
+                                </div>
+                                <!-- OCI-R 维度柱状图 -->
+                                <template x-if="reportData.type === 'ocir'">
+                                    <div class="glass-card rounded-3xl p-8">
+                                        <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-6">六维度得分</h3>
+                                        <div style="height:280px">
+                                            <canvas id="ocirBarChart"></canvas>
+                                        </div>
+                                    </div>
+                                </template>
+                                <!-- 解读 -->
+                                <div class="glass-card rounded-3xl p-8">
+                                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">结果解读</h3>
+                                    <div class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed space-y-3" x-html="reportData.interpretation"></div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- SCL-90报告 -->
+                        <template x-if="reportData.type === 'scl90'">
+                            <div class="space-y-6">
+                                <!-- 总览卡片 -->
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                                    <div class="glass-card rounded-2xl p-5 text-center">
+                                        <div class="text-2xl font-bold text-gray-900 dark:text-white" x-text="reportData.totalScore"></div>
+                                        <div class="text-xs text-gray-500 mt-1">总分</div>
+                                    </div>
+                                    <div class="glass-card rounded-2xl p-5 text-center">
+                                        <div class="text-2xl font-bold text-gray-900 dark:text-white" x-text="reportData.meanScore"></div>
+                                        <div class="text-xs text-gray-500 mt-1">总均分</div>
+                                    </div>
+                                    <div class="glass-card rounded-2xl p-5 text-center">
+                                        <div class="text-2xl font-bold text-gray-900 dark:text-white" x-text="reportData.positiveCount"></div>
+                                        <div class="text-xs text-gray-500 mt-1">阳性项目数</div>
+                                    </div>
+                                    <div class="glass-card rounded-2xl p-5 text-center">
+                                        <div class="text-2xl font-bold text-gray-900 dark:text-white" x-text="reportData.positiveMean"></div>
+                                        <div class="text-xs text-gray-500 mt-1">阳性症状均分</div>
+                                    </div>
+                                </div>
+                                <!-- 雷达图 -->
+                                <div class="glass-card rounded-3xl p-8">
+                                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-6">因子得分雷达图</h3>
+                                    <div class="flex justify-center">
+                                        <canvas id="radarChart" width="400" height="400"></canvas>
+                                    </div>
+                                </div>
+                                <!-- 因子详情 -->
+                                <div class="glass-card rounded-3xl p-8">
+                                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">各因子详情</h3>
+                                    <div class="space-y-3">
+                                        <template x-for="factor in reportData.factors" :key="factor.name">
+                                            <div class="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-800 last:border-0">
+                                                <span class="text-sm text-gray-700 dark:text-gray-300" x-text="factor.name"></span>
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-32 h-2 bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                                                        <div class="h-full rounded-full transition-all duration-700" :class="factor.score >= 3 ? 'bg-red-500' : factor.score >= 2 ? 'bg-amber-500' : 'bg-calm-500'" :style="'width:' + (factor.score / 5 * 100) + '%'"></div>
+                                                    </div>
+                                                    <span class="text-sm font-medium w-10 text-right" :class="factor.score >= 3 ? 'text-red-600 dark:text-red-400' : factor.score >= 2 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-700 dark:text-gray-300'" x-text="factor.score.toFixed(2)"></span>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                                <!-- 解读 -->
+                                <div class="glass-card rounded-3xl p-8">
+                                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">结果解读</h3>
+                                    <div class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed space-y-3" x-html="reportData.interpretation"></div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- MMPI报告 -->
+                        <template x-if="reportData.type === 'mmpi'">
+                            <div class="space-y-6">
+                                <!-- 效度判定 -->
+                                <div class="glass-card rounded-3xl p-8">
+                                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">效度检验</h3>
+                                    <div class="space-y-3" x-html="reportData.validityHtml"></div>
+                                </div>
+                                <!-- 剖面图 -->
+                                <div class="glass-card rounded-3xl p-8">
+                                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-6">量表剖面图</h3>
+                                    <div class="overflow-x-auto">
+                                        <canvas id="profileChart" width="700" height="350"></canvas>
+                                    </div>
+                                </div>
+                                <!-- T分数值 -->
+                                <div class="glass-card rounded-3xl p-8">
+                                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">各量表 T 分</h3>
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full text-sm">
+                                            <thead>
+                                                <tr class="border-b border-gray-200 dark:border-gray-700">
+                                                    <th class="py-2 text-left text-gray-500">量表</th>
+                                                    <th class="py-2 text-right text-gray-500">原始分</th>
+                                                    <th class="py-2 text-right text-gray-500">K校正后</th>
+                                                    <th class="py-2 text-right text-gray-500">T分</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template x-for="row in reportData.scaleRows" :key="row.code">
+                                                    <tr class="border-b border-gray-100 dark:border-gray-800">
+                                                        <td class="py-2 text-gray-700 dark:text-gray-300" x-text="row.name + ' (' + row.code + ')'"></td>
+                                                        <td class="py-2 text-right text-gray-600 dark:text-gray-400" x-text="row.rawScore"></td>
+                                                        <td class="py-2 text-right text-gray-600 dark:text-gray-400" x-text="row.correctedScore"></td>
+                                                        <td class="py-2 text-right font-medium" :class="row.tScore >= 60 ? 'text-red-600 dark:text-red-400' : 'text-gray-700 dark:text-gray-300'" x-text="row.tScore"></td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <!-- 解读 -->
+                                <div class="glass-card rounded-3xl p-8">
+                                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4">结果解读</h3>
+                                    <div class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed space-y-3" x-html="reportData.interpretation"></div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- 免责声明 -->
+                        <div class="mt-8 rounded-2xl border border-amber-200 dark:border-amber-800/50 bg-amber-50/80 dark:bg-amber-900/10 p-5">
+                            <div class="flex gap-3 text-sm text-amber-700 dark:text-amber-400">
+                                <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"/></svg>
+                                <p>本报告仅供参考，不构成医学诊断。如需帮助请联系专业心理咨询师。24小时心理援助热线：400-161-9995</p>
+                            </div>
+                        </div>
+
+                        <!-- 操作按钮 -->
+                        <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+                            <button @click="saveReportAsImage()" class="btn-ghost px-8 py-3 gap-2">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                保存为图片
+                            </button>
+                            <button @click="navigateTo('home')" class="btn-ghost px-8 py-3">返回首页</button>
+                            <button @click="navigateTo('scales')" class="btn-primary px-8 py-3">继续其他测评</button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- ========== 历史记录页 ========== -->
+        <div x-show="currentPage === 'history'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-8">测评历史</h2>
+                <template x-if="historyList.length === 0">
+                    <div class="glass-card rounded-3xl p-12 text-center">
+                        <div class="text-4xl mb-4">📋</div>
+                        <p class="text-gray-500 dark:text-gray-400">暂无测评记录</p>
+                        <button @click="navigateTo('scales')" class="btn-primary mt-6 px-6 py-2.5">去测评</button>
+                    </div>
+                </template>
+                <div class="space-y-4">
+                    <template x-for="(record, ri) in historyList" :key="ri">
+                        <div class="glass-card rounded-2xl p-5 flex items-center justify-between cursor-pointer hover:ring-1 hover:ring-primary-300 dark:hover:ring-primary-700 transition-all" @click="viewHistoryReport(ri)">
+                            <div>
+                                <h4 class="font-semibold text-gray-900 dark:text-white" x-text="record.scaleName"></h4>
+                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5" x-text="record.completedAt"></p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-lg font-bold" :class="record.highlightColor" x-text="record.highlightValue"></div>
+                                <div class="text-xs text-gray-500" x-text="record.highlightLabel"></div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="border-t border-gray-200 dark:border-gray-800 py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-400 dark:text-gray-600">
+            <p>心灵测径 — 专业心理测评平台 · 数据仅存储在本地浏览器</p>
+            <p class="mt-1">如有心理困扰请拨打24小时援助热线：400-161-9995</p>
+        </div>
+    </footer>
+
+    <script src="js/scales-data.js?v=20260414e"></script>
+    <script src="js/mmpi-questions.js?v=20260414e"></script>
+    <script src="js/scoring.js?v=20260414e"></script>
+    <script src="js/app.js?v=20260414e"></script>
+</body>
+</html>
